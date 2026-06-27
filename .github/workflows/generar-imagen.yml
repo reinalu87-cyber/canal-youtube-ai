@@ -1,0 +1,24 @@
+name: Generar Imagen
+
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: 'Descripción de la imagen en español'
+        required: true
+
+jobs:
+  generar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generar imagen con Pollinations
+        run: |
+          PROMPT=$(python3 -c "import urllib.parse; print(urllib.parse.quote('${{ github.event.inputs.prompt }}'))")
+          curl -L "https://image.pollinations.ai/prompt/${PROMPT}?width=1280&height=720&nologo=true" -o imagen.png
+          echo "Imagen generada!"
+
+      - name: Subir imagen al repo
+        uses: actions/upload-artifact@v4
+        with:
+          name: imagen-generada
+          path: imagen.png
